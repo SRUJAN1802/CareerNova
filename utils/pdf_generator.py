@@ -50,7 +50,6 @@ def register_fonts():
         REGULAR_FONT in registered
         and BOLD_FONT in registered
     ):
-
         return
 
     windows_fonts = (
@@ -234,7 +233,6 @@ def supported_text(
         f"[U+{ord(character):04X}]"
         if character in unsupported
         else character
-
         for character in text
     )
 
@@ -281,176 +279,104 @@ def get_pdf_styles():
     return {
 
         "title": ParagraphStyle(
-
             name="DocumentTitle",
-
             fontName=BOLD_FONT,
-
             fontSize=22,
-
             leading=28,
-
             textColor=PRIMARY_COLOR,
-
             spaceAfter=12,
-
             keepWithNext=True
         ),
 
         "subtitle": ParagraphStyle(
-
             name="DocumentSubtitle",
-
             fontName=REGULAR_FONT,
-
             fontSize=10,
-
             leading=14,
-
             textColor=SECONDARY_COLOR,
-
             spaceAfter=10
         ),
 
         "heading": ParagraphStyle(
-
             name="SectionHeading",
-
             fontName=BOLD_FONT,
-
             fontSize=15,
-
             leading=19,
-
             textColor=PRIMARY_COLOR,
-
             spaceBefore=15,
-
             spaceAfter=8,
-
             keepWithNext=True
         ),
 
         "subheading": ParagraphStyle(
-
             name="SubsectionHeading",
-
             fontName=BOLD_FONT,
-
             fontSize=11,
-
             leading=15,
-
             textColor=TEXT_COLOR,
-
             spaceBefore=8,
-
             spaceAfter=4,
-
             keepWithNext=True
         ),
 
         "body": ParagraphStyle(
-
             name="BodyText",
-
             fontName=REGULAR_FONT,
-
             fontSize=10,
-
             leading=15,
-
             textColor=TEXT_COLOR,
-
             spaceAfter=6,
-
             splitLongWords=True
         ),
 
         "bullet": ParagraphStyle(
-
             name="BulletText",
-
             fontName=REGULAR_FONT,
-
             fontSize=10,
-
             leading=14,
-
             leftIndent=12,
-
             textColor=TEXT_COLOR,
-
             spaceAfter=4
         ),
 
         "resume_name": ParagraphStyle(
-
             name="ResumeName",
-
             fontName=BOLD_FONT,
-
             fontSize=19,
-
             leading=24,
-
             textColor=colors.black,
-
             spaceAfter=6,
-
             keepWithNext=True
         ),
 
         "resume_heading": ParagraphStyle(
-
             name="ResumeHeading",
-
             fontName=BOLD_FONT,
-
             fontSize=12,
-
             leading=16,
-
             textColor=colors.black,
-
             spaceBefore=10,
-
             spaceAfter=5,
-
             keepWithNext=True
         ),
 
         "resume_body": ParagraphStyle(
-
             name="ResumeBody",
-
             fontName=REGULAR_FONT,
-
             fontSize=10.5,
-
             leading=14,
-
             textColor=colors.black,
-
             spaceAfter=3,
-
             splitLongWords=True
         ),
 
         "resume_bullet": ParagraphStyle(
-
             name="ResumeBullet",
-
             fontName=REGULAR_FONT,
-
             fontSize=10.5,
-
             leading=14,
-
             leftIndent=10,
-
             textColor=colors.black,
-
             spaceAfter=3
         )
     }
@@ -551,21 +477,13 @@ def build_resume_pdf(resume_text):
     buffer = io.BytesIO()
 
     document = SimpleDocTemplate(
-
         buffer,
-
         pagesize=A4,
-
         rightMargin=42,
-
         leftMargin=42,
-
         topMargin=36,
-
         bottomMargin=36,
-
         title="Resume",
-
         author=""
     )
 
@@ -583,7 +501,9 @@ def build_resume_pdf(resume_text):
 
         if line_type == "space":
 
-            story.append(Spacer(1, 5))
+            story.append(
+                Spacer(1, 5)
+            )
 
             continue
 
@@ -679,7 +599,7 @@ def is_internal_field(key):
 
 
 # ==========================================
-# REPORT BUILDER
+# CAREERNOVA REPORT BUILDER
 # ==========================================
 
 class ReportBuilder:
@@ -714,8 +634,10 @@ class ReportBuilder:
                 )
             )
 
-        generated_at = datetime.now().astimezone().strftime(
-            "%d %B %Y, %I:%M %p %Z"
+        generated_at = (
+            datetime.now()
+            .astimezone()
+            .strftime("%d %B %Y, %I:%M %p %Z")
         )
 
         self.story.append(
@@ -727,7 +649,7 @@ class ReportBuilder:
 
         self.story.append(
             create_paragraph(
-                "Report generated from saved PrepNPlace data. "
+                "Report generated from saved CareerNova data. "
                 "Resume quality and job compatibility are "
                 "custom evaluation measures, not employer ATS scores. "
                 "Study completion does not establish skill mastery.",
@@ -956,7 +878,7 @@ class ReportBuilder:
         canvas.drawString(
             42,
             24,
-            "PrepNPlace | Placement Preparation"
+            "CareerNova | Placement Preparation"
         )
 
         canvas.drawRightString(
@@ -972,24 +894,16 @@ class ReportBuilder:
         buffer = io.BytesIO()
 
         document = SimpleDocTemplate(
-
             buffer,
-
             pagesize=A4,
-
             rightMargin=42,
-
             leftMargin=42,
-
             topMargin=45,
-
             bottomMargin=55,
-
             title=supported_text(
                 self.title
             ),
-
-            author="PrepNPlace"
+            author="CareerNova"
         )
 
         document.build(

@@ -99,11 +99,11 @@ from utils.resume_scoring import calculate_resume_score
 
 
 # ============================================================
-# PAGE CONFIGURATION
+# CAREERNOVA PAGE CONFIGURATION
 # ============================================================
 
 st.set_page_config(
-    page_title="PrepNPlace",
+    page_title="CareerNova",
     page_icon="🎓",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -459,6 +459,7 @@ def display_metrics(metrics):
 def show_percentage_progress(value):
 
     if value is not None:
+
         st.progress(
             max(0.0, min(1.0, float(value) / 100))
         )
@@ -645,9 +646,11 @@ def display_analysis(result):
             )
 
         else:
+
             st.info("No matching competencies.")
 
     else:
+
         st.info("No verified competencies found.")
 
     st.caption(
@@ -682,6 +685,7 @@ def display_analysis(result):
         st.subheader("Areas for Improvement")
 
         if not result["weaknesses"]:
+
             st.info(
                 "No validated weaknesses returned. "
                 "Review the recommendations below."
@@ -740,9 +744,7 @@ def display_analysis(result):
         for item in result["analysis_limitations"]:
             st.write("- " + item)
 
-        st.caption(
-            "AI interpretations require user review."
-        )
+        st.caption("AI interpretations require user review.")
 
     if result.get("unclassified_content"):
 
@@ -911,11 +913,8 @@ def display_github_analysis_summary(
         st.write(github_result["analysis_summary"])
 
         recommended_projects = [
-
             project
-
             for project in github_result["projects"]
-
             if project["recommendation"] in [
                 "Consider Adding",
                 "Consider Improving"
@@ -1584,13 +1583,9 @@ def display_preparation_progress_dashboard():
         )
 
     pending_topics = [
-
         topic
-
         for topic in topics
-
         if topic["priority"] == "High"
-
         and topic["status"] in [
             "Not Started",
             "In Progress"
@@ -2190,14 +2185,11 @@ def display_job_match_summary():
     )
 
     high_priority = [
-
         item
-
         for item in job_match.get(
             "preparation_priorities",
             []
         )
-
         if item["priority"] == "High"
     ]
 
@@ -2219,12 +2211,12 @@ def display_job_match_summary():
 
 
 # ============================================================
-# APPLICATION FEATURE CARDS
+# CAREERNOVA APPLICATION FEATURE CARDS
 # ============================================================
 
 def display_application_features():
 
-    st.subheader("Explore PrepNPlace")
+    st.subheader("Explore CareerNova")
 
     features = [
         (
@@ -2511,12 +2503,12 @@ def render_data_reports():
 
 
 # ============================================================
-# SIDEBAR
+# CAREERNOVA SIDEBAR
 # ============================================================
 
 with st.sidebar:
 
-    st.title("🎓 PrepNPlace")
+    st.title("🎓 CareerNova")
 
     st.caption(
         "AI-Powered Placement Assistant"
@@ -2746,13 +2738,13 @@ with st.sidebar:
 
 
 # ============================================================
-# DASHBOARD PAGE
+# CAREERNOVA DASHBOARD PAGE
 # ============================================================
 
 if page == "🏠 Dashboard":
 
     st.title(
-        "PrepNPlace Dashboard"
+        "CareerNova Dashboard"
     )
 
     st.write(
@@ -3095,13 +3087,9 @@ elif page == "📄 Resume Analyzer":
 
                     deleted_id = latest_resume["id"]
 
-                    # Delete preparation progress
-
                     delete_resume_progress(
                         deleted_id
                     )
-
-                    # Delete preparation roadmaps
 
                     saved_roadmaps = get_roadmap_history(
                         deleted_id
@@ -3114,8 +3102,6 @@ elif page == "📄 Resume Analyzer":
                             context_hash=record["context_hash"]
                         )
 
-                    # Delete study resource plans
-
                     saved_resource_plans = get_resource_history(
                         deleted_id
                     )
@@ -3127,13 +3113,9 @@ elif page == "📄 Resume Analyzer":
                             context_hash=record["context_hash"]
                         )
 
-                    # Delete resume and linked database records
-
                     delete_resume(
                         deleted_id
                     )
-
-                    # Clear resume-related session data
 
                     prefixes = (
                         f"github_{deleted_id}_",
@@ -3254,9 +3236,6 @@ elif page == "📄 Resume Analyzer":
                             latest_resume["id"],
                             result
                         )
-
-                        # Remove previously generated PDF data
-                        # associated with the older analysis.
 
                         pdf_prefix = (
                             f"pdf_{latest_resume['id']}_"
@@ -3389,8 +3368,7 @@ elif page == "📊 Progress Tracker":
 
 
 # ============================================================
-# REPORTS PAGE
-# STEP 14 - PDF REPORT GENERATION INTEGRATION
+# CAREERNOVA REPORTS PAGE
 # ============================================================
 
 elif page == "📥 Reports":

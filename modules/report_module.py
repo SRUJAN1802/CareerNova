@@ -22,20 +22,14 @@ from interview_database import (
 def get_pdf_context_hash(payload):
 
     serialized = json.dumps(
-
         payload,
-
         sort_keys=True,
-
         ensure_ascii=False,
-
         default=str
     )
 
     return hashlib.sha256(
-
         serialized.encode("utf-8")
-
     ).hexdigest()
 
 
@@ -55,9 +49,7 @@ def offer_pdf_download(
 
     cache_key = f"{key}_cache"
 
-    cached = st.session_state.get(
-        cache_key
-    )
+    cached = st.session_state.get(cache_key)
 
     if cached and cached["hash"] != context_hash:
 
@@ -90,12 +82,8 @@ def offer_pdf_download(
                     )
 
                 st.session_state[cache_key] = {
-
-                    "hash":
-                        context_hash,
-
-                    "pdf":
-                        pdf_bytes
+                    "hash": context_hash,
+                    "pdf": pdf_bytes
                 }
 
             st.success(
@@ -108,39 +96,25 @@ def offer_pdf_download(
                 f"PDF generation failed: {type(error).__name__}"
             )
 
-            st.caption(
-                str(error)
-            )
+            st.caption(str(error))
 
-    cached = st.session_state.get(
-        cache_key
-    )
+    cached = st.session_state.get(cache_key)
 
     if cached and cached["hash"] == context_hash:
 
         st.download_button(
-
             label=f"Download {title}",
-
             data=cached["pdf"],
-
             file_name=filename,
-
             mime="application/pdf",
-
-            key=(
-                f"{key}_download_"
-                f"{context_hash[:12]}"
-            ),
-
+            key=f"{key}_download_{context_hash[:12]}",
             type="primary",
-
             use_container_width=True
         )
 
 
 # ==========================================
-# RESUME PDF EXPORT
+# RESUME PDF DOWNLOAD
 # ==========================================
 
 def offer_resume_pdf(
@@ -174,17 +148,12 @@ def offer_resume_pdf(
             st.text(resume_text)
 
         offer_pdf_download(
-
             title=title,
-
             payload={
                 "resume_text": resume_text
             },
-
             filename=filename,
-
             key=key,
-
             generator=lambda payload: build_resume_pdf(
                 payload["resume_text"]
             )
@@ -192,7 +161,7 @@ def offer_resume_pdf(
 
 
 # ==========================================
-# STRUCTURED REPORT PDF EXPORT
+# STRUCTURED REPORT PDF DOWNLOAD
 # ==========================================
 
 def offer_report_pdf(
@@ -213,8 +182,10 @@ def offer_report_pdf(
 
             for heading, data in sections
 
-            if data is not None and data != {}
-            and data != [] and data != ""
+            if data is not None
+            and data != {}
+            and data != []
+            and data != ""
         ]
 
         if not available_sections:
@@ -235,37 +206,26 @@ def offer_report_pdf(
         )
 
         payload = {
-
             "title": title,
-
             "sections": available_sections,
-
             "subtitle": subtitle
         }
 
         offer_pdf_download(
-
             title=title,
-
             payload=payload,
-
             filename=filename,
-
             key=key,
-
             generator=lambda data: build_report_pdf(
-
                 title=data["title"],
-
                 sections=data["sections"],
-
                 subtitle=data["subtitle"]
             )
         )
 
 
 # ==========================================
-# PREPARE RESUME ANALYSIS REPORT
+# RESUME ANALYSIS REPORT SECTIONS
 # ==========================================
 
 def prepare_resume_analysis_sections(analysis):
@@ -275,21 +235,23 @@ def prepare_resume_analysis_sections(analysis):
         return []
 
     overview = {
+        "resume_quality_score": analysis.get(
+            "resume_score"
+        ),
 
-        "resume_quality_score":
-            analysis.get("resume_score"),
+        "maximum_score": 100,
 
-        "maximum_score":
-            100,
+        "detected_sections": analysis.get(
+            "total_sections"
+        ),
 
-        "detected_sections":
-            analysis.get("total_sections"),
+        "extracted_competencies": analysis.get(
+            "total_competencies"
+        ),
 
-        "extracted_competencies":
-            analysis.get("total_competencies"),
-
-        "extraction_coverage_percentage":
-            analysis.get("section_coverage")
+        "extraction_coverage_percentage": analysis.get(
+            "section_coverage"
+        )
     }
 
     return [
@@ -301,50 +263,72 @@ def prepare_resume_analysis_sections(analysis):
 
         (
             "Profile Summary",
-            analysis.get("profile_summary", "")
+            analysis.get(
+                "profile_summary",
+                ""
+            )
         ),
 
         (
             "Detected Resume Sections",
-            analysis.get("detected_sections", [])
+            analysis.get(
+                "detected_sections",
+                []
+            )
         ),
 
         (
             "Extracted Competencies",
-            analysis.get("competencies", [])
+            analysis.get(
+                "competencies",
+                []
+            )
         ),
 
         (
             "Resume Quality Breakdown",
-            analysis.get("score_breakdown", {})
+            analysis.get(
+                "score_breakdown",
+                {}
+            )
         ),
 
         (
             "Strengths",
-            analysis.get("strengths", [])
+            analysis.get(
+                "strengths",
+                []
+            )
         ),
 
         (
             "Areas for Improvement",
-            analysis.get("weaknesses", [])
+            analysis.get(
+                "weaknesses",
+                []
+            )
         ),
 
         (
             "Recommended Improvements",
             analysis.get(
-                "improvement_recommendations", []
+                "improvement_recommendations",
+                []
             )
         ),
 
         (
             "Analysis Limitations",
-            analysis.get("analysis_limitations", [])
+            analysis.get(
+                "analysis_limitations",
+                []
+            )
         )
     ]
 
 
 # ==========================================
-# PREPARE CAREER AND JOB REPORT
+# CAREER AND JOB MATCH REPORT SECTIONS
 # ==========================================
 
 def prepare_career_sections(
@@ -357,9 +341,7 @@ def prepare_career_sections(
     if careers:
 
         sections.append((
-
             "Career Recommendations",
-
             careers
         ))
 
@@ -367,20 +349,25 @@ def prepare_career_sections(
 
         overview = {
 
-            "target_role":
-                job_match.get("target_role"),
+            "target_role": job_match.get(
+                "target_role"
+            ),
 
-            "job_compatibility_percentage":
-                job_match.get("match_score"),
+            "job_compatibility_percentage": job_match.get(
+                "match_score"
+            ),
 
-            "total_requirements":
-                job_match.get("total_requirements"),
+            "total_requirements": job_match.get(
+                "total_requirements"
+            ),
 
-            "potential_skill_gaps":
-                job_match.get("total_potential_gaps"),
+            "potential_skill_gaps": job_match.get(
+                "total_potential_gaps"
+            ),
 
-            "essential_gaps":
-                job_match.get("total_essential_gaps")
+            "essential_gaps": job_match.get(
+                "total_essential_gaps"
+            )
         }
 
         sections.extend([
@@ -392,27 +379,42 @@ def prepare_career_sections(
 
             (
                 "Job Requirement Analysis",
-                job_match.get("requirements", [])
+                job_match.get(
+                    "requirements",
+                    []
+                )
             ),
 
             (
                 "Essential Skill Gaps",
-                job_match.get("essential_gaps", [])
+                job_match.get(
+                    "essential_gaps",
+                    []
+                )
             ),
 
             (
                 "Potential Skill Gaps",
-                job_match.get("potential_skill_gaps", [])
+                job_match.get(
+                    "potential_skill_gaps",
+                    []
+                )
             ),
 
             (
                 "Preparation Priorities",
-                job_match.get("preparation_priorities", [])
+                job_match.get(
+                    "preparation_priorities",
+                    []
+                )
             ),
 
             (
                 "Interview Focus Areas",
-                job_match.get("interview_focus_areas", [])
+                job_match.get(
+                    "interview_focus_areas",
+                    []
+                )
             ),
 
             (
@@ -425,7 +427,7 @@ def prepare_career_sections(
 
 
 # ==========================================
-# PREPARE GITHUB REPORT
+# GITHUB REPORT SECTIONS
 # ==========================================
 
 def prepare_github_sections(
@@ -450,9 +452,7 @@ def prepare_github_sections(
     if approved_projects:
 
         sections.append((
-
             "User-Approved GitHub Projects",
-
             approved_projects
         ))
 
@@ -460,7 +460,7 @@ def prepare_github_sections(
 
 
 # ==========================================
-# PREPARE STUDY RESOURCE REPORT
+# PERSONALIZED STUDY RESOURCE SECTIONS
 # ==========================================
 
 def prepare_resource_sections(resource_plan):
@@ -475,36 +475,46 @@ def prepare_resource_sections(resource_plan):
             "Preparation Overview",
 
             {
-                "target_role":
-                    resource_plan.get("target_role"),
+                "target_role": resource_plan.get(
+                    "target_role"
+                ),
 
-                "preparation_summary":
-                    resource_plan.get("preparation_summary"),
+                "preparation_summary": resource_plan.get(
+                    "preparation_summary"
+                ),
 
-                "total_topics":
-                    resource_plan.get("total_topics"),
+                "total_topics": resource_plan.get(
+                    "total_topics"
+                ),
 
-                "estimated_study_hours":
-                    resource_plan.get("total_estimated_hours")
+                "estimated_study_hours": resource_plan.get(
+                    "total_estimated_hours"
+                )
             }
         ),
 
         (
             "Personalized Learning Topics",
 
-            resource_plan.get("topics", [])
+            resource_plan.get(
+                "topics",
+                []
+            )
         ),
 
         (
             "Study Plan Limitations",
 
-            resource_plan.get("limitations", [])
+            resource_plan.get(
+                "limitations",
+                []
+            )
         )
     ]
 
 
 # ==========================================
-# PREPARE ROADMAP REPORT
+# PREPARATION ROADMAP REPORT SECTIONS
 # ==========================================
 
 def prepare_roadmap_sections(
@@ -522,60 +532,80 @@ def prepare_roadmap_sections(
             "Preparation Roadmap Overview",
 
             {
-                "target_role":
-                    roadmap["target_role"],
 
-                "preparation_strategy":
-                    roadmap["preparation_strategy"],
+                "target_role": roadmap[
+                    "target_role"
+                ],
 
-                "duration_days":
-                    roadmap["duration_days"],
+                "preparation_strategy": roadmap[
+                    "preparation_strategy"
+                ],
 
-                "available_hours_per_day":
-                    roadmap["hours_per_day"],
+                "duration_days": roadmap[
+                    "duration_days"
+                ],
 
-                "total_available_hours":
-                    roadmap["available_minutes"] / 60,
+                "available_hours_per_day": roadmap[
+                    "hours_per_day"
+                ],
 
-                "scheduled_study_hours":
-                    roadmap["planned_minutes"] / 60,
+                "total_available_hours": (
+                    roadmap["available_minutes"] / 60
+                ),
 
-                "deferred_learning_hours":
-                    roadmap["deferred_minutes"] / 60,
+                "scheduled_study_hours": (
+                    roadmap["planned_minutes"] / 60
+                ),
 
-                "learning_coverage_percentage":
-                    roadmap["coverage_percentage"],
+                "deferred_learning_hours": (
+                    roadmap["deferred_minutes"] / 60
+                ),
 
-                "total_tasks":
-                    roadmap["total_tasks"],
+                "learning_coverage_percentage": roadmap[
+                    "coverage_percentage"
+                ],
 
-                "roadmap_may_require_updating":
+                "total_tasks": roadmap[
+                    "total_tasks"
+                ],
+
+                "roadmap_may_require_updating": (
                     roadmap_is_outdated
+                )
             }
         ),
 
         (
             "Topic-wise Preparation Allocation",
 
-            roadmap.get("topic_allocations", [])
+            roadmap.get(
+                "topic_allocations",
+                []
+            )
         ),
 
         (
             "Day-by-Day Preparation Schedule",
 
-            roadmap.get("days", [])
+            roadmap.get(
+                "days",
+                []
+            )
         ),
 
         (
             "Roadmap Limitations",
 
-            roadmap.get("limitations", [])
+            roadmap.get(
+                "limitations",
+                []
+            )
         )
     ]
 
 
 # ==========================================
-# PREPARE PROGRESS REPORT
+# PREPARATION PROGRESS REPORT SECTIONS
 # ==========================================
 
 def prepare_progress_sections(
@@ -589,61 +619,79 @@ def prepare_progress_sections(
 
         overview = {
 
-            "target_role":
-                progress_summary["target_role"],
+            "target_role": progress_summary[
+                "target_role"
+            ],
 
-            "preparation_completion_percentage":
-                progress_summary["completion_percentage"],
+            "preparation_completion_percentage": progress_summary[
+                "completion_percentage"
+            ],
 
-            "total_tasks":
-                progress_summary["total_tasks"],
+            "total_tasks": progress_summary[
+                "total_tasks"
+            ],
 
-            "completed_tasks":
-                progress_summary["completed_tasks"],
+            "completed_tasks": progress_summary[
+                "completed_tasks"
+            ],
 
-            "tasks_in_progress":
-                progress_summary["in_progress_tasks"],
+            "tasks_in_progress": progress_summary[
+                "in_progress_tasks"
+            ],
 
-            "not_started_tasks":
-                progress_summary["not_started_tasks"],
+            "not_started_tasks": progress_summary[
+                "not_started_tasks"
+            ],
 
-            "recorded_study_hours":
-                progress_summary["actual_study_minutes"] / 60,
+            "recorded_study_hours": (
+                progress_summary["actual_study_minutes"] / 60
+            ),
 
-            "remaining_scheduled_hours":
-                progress_summary["remaining_planned_minutes"] / 60,
+            "remaining_scheduled_hours": (
+                progress_summary["remaining_planned_minutes"] / 60
+            ),
 
-            "completed_days":
-                progress_summary["completed_days"],
+            "completed_days": progress_summary[
+                "completed_days"
+            ],
 
-            "active_preparation_days":
-                progress_summary["active_days"]
+            "active_preparation_days": progress_summary[
+                "active_days"
+            ]
         }
 
         sections.extend([
 
             (
                 "Preparation Progress Overview",
-
                 overview
             ),
 
             (
                 "Daily Preparation Progress",
 
-                progress_summary.get("daily_progress", [])
+                progress_summary.get(
+                    "daily_progress",
+                    []
+                )
             ),
 
             (
                 "Topic-wise Learning Progress",
 
-                progress_summary.get("topic_progress", [])
+                progress_summary.get(
+                    "topic_progress",
+                    []
+                )
             ),
 
             (
                 "Individual Task Completion Records",
 
-                progress_summary.get("task_details", [])
+                progress_summary.get(
+                    "task_details",
+                    []
+                )
             )
         ])
 
@@ -660,7 +708,7 @@ def prepare_progress_sections(
 
 
 # ==========================================
-# PREPARE INDIVIDUAL INTERVIEW REPORT
+# INTERVIEW REPORT SECTIONS
 # ==========================================
 
 def prepare_interview_sections(session):
@@ -677,20 +725,26 @@ def prepare_interview_sections(session):
             "Interview Configuration",
 
             {
-                "target_role":
-                    session["target_role"],
 
-                "category":
-                    session["category"],
+                "target_role": session[
+                    "target_role"
+                ],
 
-                "difficulty":
-                    session["difficulty"],
+                "category": session[
+                    "category"
+                ],
 
-                "status":
-                    session["status"],
+                "difficulty": session[
+                    "difficulty"
+                ],
 
-                "total_questions":
-                    session["total_questions"]
+                "status": session[
+                    "status"
+                ],
+
+                "total_questions": session[
+                    "total_questions"
+                ]
             }
         ),
 
@@ -700,9 +754,6 @@ def prepare_interview_sections(session):
             summary
         )
     ]
-
-    # Only include questions and their expected
-    # answers after the assessment is completed.
 
     if session["status"] == "Completed":
 
@@ -738,39 +789,24 @@ def prepare_interview_sections(session):
 
 
 # ==========================================
-# MAIN PDF REPORT MODULE
+# CAREERNOVA PDF REPORTS MODULE
 # ==========================================
 
 def render_pdf_reports(
-
     resume,
-
     analysis=None,
-
     job_match=None,
-
     careers=None,
-
     optimized_resume=None,
-
     github_analysis=None,
-
     github_enhanced_resume=None,
-
     approved_projects=None,
-
     interview_context=None,
-
     interview_statistics=None,
-
     interview_performance=None,
-
     resource_plan=None,
-
     roadmap=None,
-
     progress_summary=None,
-
     roadmap_is_outdated=False
 ):
 
@@ -792,11 +828,8 @@ def render_pdf_reports(
         return
 
     target_role = (
-
         job_match["target_role"]
-
         if job_match
-
         else "General Placement Preparation"
     )
 
@@ -806,15 +839,10 @@ def render_pdf_reports(
 
     (
         resume_tab,
-
         analysis_tab,
-
         interview_tab,
-
         preparation_tab,
-
         combined_tab
-
     ) = st.tabs([
 
         "📄 Resume PDFs",
@@ -830,7 +858,7 @@ def render_pdf_reports(
 
 
     # ======================================
-    # RESUME PDF DOWNLOADS
+    # RESUME PDF TAB
     # ======================================
 
     with resume_tab:
@@ -839,7 +867,9 @@ def render_pdf_reports(
 
             title="Original Resume PDF",
 
-            resume_text=resume["resume_text"],
+            resume_text=resume[
+                "resume_text"
+            ],
 
             filename="original_resume.pdf",
 
@@ -851,11 +881,8 @@ def render_pdf_reports(
             title="Optimized Resume PDF",
 
             resume_text=(
-
                 optimized_resume["optimized_text"]
-
                 if optimized_resume
-
                 else None
             ),
 
@@ -869,11 +896,8 @@ def render_pdf_reports(
             title="GitHub Enhanced Resume PDF",
 
             resume_text=(
-
                 github_enhanced_resume["enhanced_text"]
-
                 if github_enhanced_resume
-
                 else None
             ),
 
@@ -890,8 +914,8 @@ def render_pdf_reports(
         ):
 
             st.warning(
-                "The saved optimized resume was "
-                "generated for a different target role."
+                "The saved optimized resume was generated "
+                "for a different target role."
             )
 
         if (
@@ -902,8 +926,8 @@ def render_pdf_reports(
         ):
 
             st.warning(
-                "The saved GitHub enhanced resume "
-                "was generated for a different target role."
+                "The saved GitHub enhanced resume was generated "
+                "for a different target role."
             )
 
         st.caption(
@@ -914,7 +938,7 @@ def render_pdf_reports(
 
 
     # ======================================
-    # ANALYSIS PDF REPORTS
+    # ANALYSIS REPORTS TAB
     # ======================================
 
     with analysis_tab:
@@ -968,7 +992,7 @@ def render_pdf_reports(
 
 
     # ======================================
-    # INTERVIEW PDF REPORTS
+    # INTERVIEW REPORTS TAB
     # ======================================
 
     with interview_tab:
@@ -1033,7 +1057,9 @@ def render_pdf_reports(
 
                     "Select Interview Session",
 
-                    options=list(session_map.keys()),
+                    options=list(
+                        session_map.keys()
+                    ),
 
                     format_func=lambda session_id: (
 
@@ -1054,7 +1080,6 @@ def render_pdf_reports(
                     title="Individual Interview Report",
 
                     sections=prepare_interview_sections(
-
                         session_map[selected_session_id]
                     ),
 
@@ -1067,7 +1092,7 @@ def render_pdf_reports(
 
 
     # ======================================
-    # PREPARATION PDF REPORTS
+    # PREPARATION REPORTS TAB
     # ======================================
 
     with preparation_tab:
@@ -1092,9 +1117,7 @@ def render_pdf_reports(
             title="Preparation Roadmap Report",
 
             sections=prepare_roadmap_sections(
-
                 roadmap,
-
                 roadmap_is_outdated
             ),
 
@@ -1110,9 +1133,7 @@ def render_pdf_reports(
             title="Preparation Progress Report",
 
             sections=prepare_progress_sections(
-
                 progress_summary,
-
                 interview_performance
             ),
 
@@ -1132,7 +1153,7 @@ def render_pdf_reports(
 
 
     # ======================================
-    # COMPLETE PLACEMENT REPORT
+    # COMPLETE CAREERNOVA PLACEMENT REPORT
     # ======================================
 
     with combined_tab:
@@ -1209,7 +1230,7 @@ def render_pdf_reports(
 
                 sections=sections,
 
-                filename="PrepNPlace_Complete_Placement_Report.pdf",
+                filename="CareerNova_Complete_Placement_Report.pdf",
 
                 key=f"{prefix}_complete_report",
 
@@ -1217,8 +1238,8 @@ def render_pdf_reports(
             )
 
             st.caption(
-                "This report combines all currently "
-                "available preparation results, including "
-                "personalized learning activities and "
-                "independent assessment performance."
+                "This report combines all currently available "
+                "preparation results, including personalized "
+                "learning activities and independent "
+                "assessment performance."
             )
