@@ -1,8 +1,8 @@
-# PrepNPlace
+# CareerNova
 
 ### AI-Powered Resume and Placement Preparation System
 
-PrepNPlace is an intelligent placement preparation platform that helps students analyze their resumes, identify skill gaps, improve their professional profiles, and prepare for interviews through personalized AI-driven guidance.
+CareerNova is an intelligent placement preparation platform that helps students analyze their resumes, identify skill gaps, improve their professional profiles, and prepare for interviews through personalized AI-driven guidance.
 
 ## Features
 
@@ -51,7 +51,7 @@ PrepNPlace is an intelligent placement preparation platform that helps students 
 
 ```mermaid
 flowchart TD
-    A[Student] --> B[Streamlit Interface]
+    A[Student] --> B[CareerNova Streamlit Interface]
     B --> C[Resume Analysis]
     C --> D[Career Recommendations]
     D --> E[Job Matching and Skill Gap Analysis]
@@ -177,7 +177,7 @@ Never commit actual API keys or credentials to GitHub.
 streamlit run app.py
 ```
 
-Open the local application in your browser:
+Open CareerNova in your browser:
 
 http://localhost:8501
 
@@ -233,7 +233,7 @@ resume optimization and PDF generation.
 - Resume quality and job compatibility scores are internal
   estimates, not actual employer ATS scores.
 - Previously saved results remain available through local
-  database persistence.
+  database persistence, provided the database is retained.
 
 ## Future Enhancements
 
@@ -242,7 +242,7 @@ resume optimization and PDF generation.
 - Coding execution and automated evaluation.
 - Company-specific placement preparation.
 - User authentication and multi-user support.
-- Cloud deployment.
+- Cloud deployment enhancements.
 
 ## Author
 
